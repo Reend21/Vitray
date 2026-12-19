@@ -1,0 +1,20 @@
+{
+  "name": "frutiger-metro-shell",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Windows 8 Frutiger Metro shell powered by AGS v2 / Astal (GTK4)",
+  "type": "module",
+  "scripts": {
+    "dev": "ags run app.ts --gtk 4",
+    "build": "esbuild app.ts --bundle --outfile=dist/shell.js --format=esm --platform=neutral --external:gi://* --external:astal*",
+    "style": "sass styles/main.scss styles/main.css --no-source-map",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "esbuild": "^0.24.0",
+    "sass": "^1.80.0",
+    "typescript": "^5.6.0"
+  }
+}

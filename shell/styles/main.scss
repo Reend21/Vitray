@@ -1,0 +1,568 @@
+@use "variables" as *;
+@use "metro-vectors" as *;
+
+* {
+  font-family: $metro-font-family;
+  border-radius: $metro-radius;
+  box-shadow: none;
+  outline-style: none;
+  outline-width: 0px;
+}
+
+window {
+  background-color: transparent;
+}
+
+button {
+  border: none;
+  box-shadow: none;
+  background-image: none;
+}
+
+// ============================================================================
+// Start Screen (Fullscreen Horizontal Panning + All Apps View)
+// ============================================================================
+.start-screen {
+  background-color: $metro-dark-base;
+  background-image: $metro-svg-diagonal-stripes, $metro-svg-start-waves;
+  background-repeat: repeat, no-repeat;
+  background-size: 64px 64px, cover;
+  padding: 40px 0 24px 0;
+  @include metro-sharp-box;
+}
+
+.start-header {
+  padding: 0 72px 24px 72px;
+}
+
+.start-title {
+  @include metro-header-light(56px);
+}
+
+.start-user-badge {
+  background-color: transparent;
+  padding: 8px 12px;
+  border: none;
+  transition: background-color $metro-duration-fast $metro-ease;
+
+  &:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+  }
+
+  &:active {
+    background-color: rgba(255, 255, 255, 0.18);
+  }
+}
+
+.start-user-name {
+  font-size: 20px;
+  font-weight: 300;
+  color: $metro-white;
+}
+
+.start-user-sub {
+  font-size: 12px;
+  font-weight: 400;
+  color: $metro-text-muted;
+}
+
+.start-user-avatar {
+  min-width: 44px;
+  min-height: 44px;
+  background-color: $metro-teal-mono;
+  color: $metro-white;
+  font-size: 18px;
+  font-weight: 300;
+}
+
+.start-scroll {
+  padding: 0 72px;
+}
+
+.tile-groups-row {
+  padding-right: 96px;
+}
+
+.tile-group {
+  margin-right: 44px;
+}
+
+.tile-group-title {
+  font-size: 20px;
+  font-weight: 300;
+  color: $metro-white;
+  margin-bottom: 14px;
+}
+
+.start-footer {
+  padding: 12px 72px 0 72px;
+}
+
+.start-toggle-apps-btn {
+  min-width: 38px;
+  min-height: 38px;
+  background-color: rgba(255, 255, 255, 0.1);
+  color: $metro-white;
+  border: none;
+  padding: 8px 12px;
+  transition: background-color $metro-duration-fast $metro-ease;
+  @include metro-sharp-box;
+
+  &:hover {
+    background-color: $metro-teal-mono-hover;
+  }
+
+  &:active {
+    background-color: $metro-teal-mono-active;
+  }
+}
+
+.start-toggle-apps-label {
+  font-size: 14px;
+  font-weight: 300;
+  color: $metro-white;
+}
+
+// ============================================================================
+// All Apps View (Windows 8.1 Down-Arrow Drawer)
+// ============================================================================
+.all-apps-toolbar {
+  padding: 0 72px 18px 72px;
+}
+
+.all-apps-search {
+  min-width: 300px;
+  min-height: 38px;
+  background-color: $metro-dark-elevated;
+  color: $metro-white;
+  border: none;
+  padding: 6px 14px;
+  font-size: 14px;
+  font-weight: 400;
+  caret-color: $metro-white;
+  @include metro-sharp-box;
+
+  &:focus {
+    background-color: #303030;
+  }
+}
+
+.all-apps-count {
+  font-size: 13px;
+  font-weight: 300;
+  color: $metro-text-muted;
+}
+
+.all-apps-grid {
+  padding: 0 72px 24px 72px;
+}
+
+.all-app-item {
+  min-width: 240px;
+  background-color: transparent;
+  color: $metro-white;
+  border: none;
+  padding: 8px 10px;
+  transition: background-color $metro-duration-fast $metro-ease;
+  @include metro-sharp-box;
+
+  &:hover {
+    background-color: rgba(255, 255, 255, 0.12);
+  }
+
+  &:active {
+    background-color: $metro-teal-mono;
+  }
+}
+
+.all-app-icon-box {
+  min-width: 36px;
+  min-height: 36px;
+  background-color: $metro-teal-mono;
+  color: $metro-white;
+}
+
+.all-app-name {
+  font-size: 14px;
+  font-weight: 400;
+  color: $metro-white;
+}
+
+.all-app-sub {
+  font-size: 11px;
+  font-weight: 300;
+  color: $metro-text-muted;
+}
+
+// ============================================================================
+// Metro Tiles (1x1, 2x1, 2x2) — Monochrome High-Contrast & Zero Borders
+// ============================================================================
+.metro-tile {
+  padding: 0;
+  border: none;
+  background-color: $metro-teal-mono;
+  color: $metro-white;
+  transition: background-color $metro-duration-fast $metro-ease;
+  @include metro-sharp-box;
+
+  &:hover {
+    background-color: $metro-teal-mono-hover;
+  }
+
+  &:active {
+    background-color: $metro-teal-mono-active;
+  }
+
+  &.size-1x1 {
+    min-width: $tile-unit;
+    min-height: $tile-unit;
+  }
+
+  &.size-2x1 {
+    min-width: $tile-wide;
+    min-height: $tile-unit;
+  }
+
+  &.size-2x2 {
+    min-width: $tile-large;
+    min-height: $tile-large;
+  }
+
+  // Keep monochrome consistency across all tile accent classes
+  &.accent-teal,
+  &.accent-blue,
+  &.accent-orange,
+  &.accent-purple,
+  &.accent-green,
+  &.accent-magenta,
+  &.accent-crimson,
+  &.accent-amber,
+  &.accent-dark {
+    background-color: $metro-teal-mono;
+
+    &:hover {
+      background-color: $metro-teal-mono-hover;
+    }
+
+    &:active {
+      background-color: $metro-teal-mono-active;
+    }
+  }
+}
+
+.tile-inner {
+  padding: 12px 14px;
+}
+
+.tile-icon {
+  color: $metro-white;
+}
+
+.tile-label {
+  font-size: 13px;
+  font-weight: 400;
+  color: $metro-white;
+}
+
+// ============================================================================
+// Live Tile (Music & Weather)
+// ============================================================================
+.live-tile-bg {
+  background-size: cover;
+  background-position: center;
+}
+
+.live-tile-scrim {
+  background-color: rgba(0, 74, 72, 0.78);
+  padding: 12px 14px;
+}
+
+.live-tile-hero {
+  font-size: 42px;
+  font-weight: 200;
+  color: $metro-white;
+}
+
+.live-tile-title {
+  font-size: 16px;
+  font-weight: 400;
+  color: $metro-white;
+}
+
+.live-tile-subtitle {
+  font-size: 13px;
+  font-weight: 300;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.live-tile-badge {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+// ============================================================================
+// Charms Bar (Right-Edge 88px #111111, Zero Borders, Zero Gaps)
+// ============================================================================
+.charms-hot-corner {
+  // Subtle near-zero alpha so Wayland/GTK4 always allocates an input region
+  background-color: rgba(255, 255, 255, 0.02);
+  border: none;
+  padding: 0;
+  margin: 0;
+  min-width: 24px;
+  min-height: 80px;
+}
+
+.charms-backdrop {
+  background-color: rgba(0, 0, 0, 0.24);
+}
+
+.charms-bar {
+  min-width: 88px;
+  background-color: $metro-charms-black;
+  border: none;
+  padding: 0;
+  @include metro-sharp-box;
+}
+
+.charm-btn {
+  min-width: 88px;
+  min-height: 76px;
+  background-color: $metro-charms-black;
+  color: $metro-white;
+  border: none;
+  padding: 12px 4px;
+  margin: 0;
+  transition: background-color $metro-duration-fast $metro-ease;
+  @include metro-sharp-box;
+
+  &:hover {
+    background-color: $metro-teal-mono;
+  }
+
+  &:active {
+    background-color: $metro-teal-mono-active;
+  }
+}
+
+.charm-label {
+  font-size: 10px;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.92);
+  margin-top: 4px;
+}
+
+.charms-clock-overlay {
+  background-color: $metro-charms-black;
+  border: none;
+  padding: 24px 36px;
+  margin: 0 0 36px 36px;
+  @include metro-sharp-box;
+}
+
+.charms-clock-time {
+  @include metro-header-light(64px);
+}
+
+.charms-clock-date {
+  font-size: 20px;
+  font-weight: 300;
+  color: $metro-text-muted;
+  margin-top: 4px;
+}
+
+// ============================================================================
+// Desktop Taskbar (Minimal Metro Bottom Panel — Borderless)
+// ============================================================================
+.metro-taskbar {
+  min-height: 44px;
+  background-color: $metro-charms-black;
+  border: none;
+  @include metro-sharp-box;
+}
+
+.taskbar-start-btn {
+  min-width: 48px;
+  min-height: 44px;
+  background-color: $metro-teal-mono;
+  color: $metro-white;
+  border: none;
+  transition: background-color $metro-duration-fast $metro-ease;
+  @include metro-sharp-box;
+
+  &:hover {
+    background-color: $metro-teal-mono-hover;
+  }
+}
+
+.taskbar-clock {
+  padding: 0 18px;
+  font-size: 13px;
+  font-weight: 400;
+  color: $metro-white;
+}
+
+// ============================================================================
+// Notification Toast (Top-Right Sharp-Edged Metro Banner)
+// ============================================================================
+.metro-toast {
+  min-width: 340px;
+  background-color: $metro-charms-black;
+  border-left: 5px solid $metro-teal-mono;
+  padding: 14px 18px;
+  margin-bottom: 8px;
+  @include metro-sharp-box;
+}
+
+.toast-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: $metro-white;
+}
+
+.toast-body {
+  font-size: 13px;
+  font-weight: 400;
+  color: $metro-text-muted;
+  margin-top: 4px;
+}
+
+.toast-close {
+  background-color: transparent;
+  color: $metro-text-muted;
+  border: none;
+  padding: 2px 6px;
+
+  &:hover {
+    background-color: $metro-crimson;
+    color: $metro-white;
+  }
+}
+
+// ============================================================================
+// Metro PC Settings (Fullscreen Modern UI App — Zero Borders)
+// ============================================================================
+.metro-settings {
+  background-color: $metro-dark-base;
+  background-image: $metro-svg-settings-silhouette;
+  background-repeat: no-repeat;
+  background-size: cover;
+  @include metro-sharp-box;
+}
+
+.settings-sidebar {
+  min-width: 280px;
+  background-color: $metro-purple;
+  padding: 36px 0;
+}
+
+.settings-sidebar-title {
+  @include metro-header-light(34px);
+  padding: 0 28px 24px 28px;
+}
+
+.settings-nav-item {
+  padding: 13px 28px;
+  background-color: transparent;
+  color: rgba(255, 255, 255, 0.86);
+  font-size: 17px;
+  font-weight: 300;
+  border: none;
+  transition: background-color $metro-duration-fast $metro-ease;
+  @include metro-sharp-box;
+
+  &:hover {
+    background-color: rgba(255, 255, 255, 0.14);
+  }
+
+  &.active {
+    background-color: rgba(255, 255, 255, 0.24);
+    color: $metro-white;
+    font-weight: 400;
+  }
+}
+
+.settings-content {
+  padding: 40px 56px;
+}
+
+.settings-page-title {
+  @include metro-header-light(48px);
+  margin-bottom: 20px;
+}
+
+.settings-card {
+  background-color: $metro-dark-surface;
+  padding: 18px 22px;
+  border: none;
+  @include metro-sharp-box;
+}
+
+.settings-section-label {
+  font-size: 15px;
+  font-weight: 400;
+  color: $metro-white;
+  margin-bottom: 6px;
+}
+
+.settings-value-text {
+  font-size: 13px;
+  font-weight: 300;
+  color: $metro-text-muted;
+}
+
+.settings-swatch {
+  min-width: 52px;
+  min-height: 52px;
+  border: none;
+  color: $metro-white;
+  font-size: 18px;
+  font-weight: 600;
+  @include metro-sharp-box;
+}
+
+.settings-action-btn {
+  background-color: $metro-teal-mono;
+  color: $metro-white;
+  border: none;
+  padding: 10px 18px;
+  font-size: 13px;
+  font-weight: 400;
+  transition: background-color $metro-duration-fast $metro-ease;
+  @include metro-sharp-box;
+
+  &:hover {
+    background-color: $metro-teal-mono-hover;
+  }
+
+  &:active {
+    background-color: $metro-teal-mono-active;
+  }
+
+  &.active {
+    background-color: $metro-blue;
+  }
+}
+
+.settings-close-btn {
+  background-color: $metro-crimson;
+  color: $metro-white;
+  border: none;
+  padding: 10px 18px;
+  font-size: 14px;
+  transition: background-color $metro-duration-fast $metro-ease;
+  @include metro-sharp-box;
+
+  &:hover {
+    background-color: $metro-orange;
+  }
+}
+
+.settings-shortcut-key {
+  min-width: 150px;
+  font-size: 13px;
+  font-weight: 600;
+  color: $metro-teal;
+}
