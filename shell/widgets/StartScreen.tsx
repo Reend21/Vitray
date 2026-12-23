@@ -72,7 +72,6 @@ export default function StartScreen({
 }: StartScreenProps) {
   const realName = GLib.get_real_name() || GLib.get_user_name() || "Metro User";
   const userName = GLib.get_user_name() || "user";
-  const initials = realName.slice(0, 1).toUpperCase();
 
   const [viewMode, setViewMode] = createState<"tiles" | "apps">("tiles");
   const [searchQuery, setSearchQuery] = createState("");
@@ -123,7 +122,7 @@ export default function StartScreen({
       }
       layer={Astal.Layer.TOP}
       exclusivity={Astal.Exclusivity.IGNORE}
-      marginBottom={44}
+      marginBottom={0}
       keymode={Astal.Keymode.ON_DEMAND}
       visible={visible}
       $={(self) => {
@@ -154,7 +153,7 @@ export default function StartScreen({
         hexpand
         vexpand
       >
-        {/* Top Header: "Start" / "Apps" (Fira Sans Light 56px) + User Profile Badge */}
+        {/* Top Header: "Start" / "Apps" (Fira Sans Light) + User, Power, Search */}
         <box
           cssClasses={["start-header"]}
           orientation={Gtk.Orientation.HORIZONTAL}
@@ -167,37 +166,63 @@ export default function StartScreen({
             valign={Gtk.Align.CENTER}
             hexpand
           />
-          <button
-            cssClasses={["start-user-badge"]}
-            onClicked={() => {
-              setVisible(false);
-              onOpenSettings();
-            }}
+          <box
+            cssClasses={["start-header-actions"]}
+            orientation={Gtk.Orientation.HORIZONTAL}
+            valign={Gtk.Align.CENTER}
+            spacing={6}
           >
-            <box orientation={Gtk.Orientation.HORIZONTAL} spacing={12}>
-              <box
-                orientation={Gtk.Orientation.VERTICAL}
-                valign={Gtk.Align.CENTER}
-              >
+            <button
+              cssClasses={["start-user-badge"]}
+              tooltipText={`${realName} (${userName})`}
+              onClicked={() => {
+                setVisible(false);
+                onOpenSettings();
+              }}
+            >
+              <box orientation={Gtk.Orientation.HORIZONTAL} spacing={12}>
                 <label
                   cssClasses={["start-user-name"]}
-                  label={realName}
-                  halign={Gtk.Align.END}
-                />
-                <label
-                  cssClasses={["start-user-sub"]}
                   label={userName}
-                  halign={Gtk.Align.END}
+                  valign={Gtk.Align.CENTER}
                 />
+                <box
+                  cssClasses={["start-user-avatar"]}
+                  halign={Gtk.Align.CENTER}
+                  valign={Gtk.Align.CENTER}
+                >
+                  <image
+                    iconName="avatar-default-symbolic"
+                    pixelSize={24}
+                    halign={Gtk.Align.CENTER}
+                    valign={Gtk.Align.CENTER}
+                  />
+                </box>
               </box>
-              <label
-                cssClasses={["start-user-avatar"]}
-                label={initials}
-                halign={Gtk.Align.CENTER}
-                valign={Gtk.Align.CENTER}
-              />
-            </box>
-          </button>
+            </button>
+
+            <button
+              cssClasses={["start-action-btn"]}
+              widthRequest={40}
+              heightRequest={40}
+              tooltipText="Power"
+              onClicked={() =>
+                launchCommand("systemctl poweroff || loginctl poweroff", setVisible)
+              }
+            >
+              <image iconName="system-shutdown-symbolic" pixelSize={20} />
+            </button>
+
+            <button
+              cssClasses={["start-action-btn"]}
+              widthRequest={40}
+              heightRequest={40}
+              tooltipText="Search apps"
+              onClicked={openAllApps}
+            >
+              <image iconName="system-search-symbolic" pixelSize={20} />
+            </button>
+          </box>
         </box>
 
         {/* Main View Switcher: Start Tiles <-> All Apps (Windows 8.1 Slide) */}
@@ -241,135 +266,302 @@ export default function StartScreen({
                 orientation={Gtk.Orientation.HORIZONTAL}
                 valign={Gtk.Align.START}
               >
-                {/* Group 1: Essentials */}
+                {/* Group 1: Main Start Grid (5x1x1 width, matching Start-Screen.png) */}
                 <box
                   cssClasses={["tile-group"]}
                   orientation={Gtk.Orientation.VERTICAL}
+                  spacing={8}
                 >
-                  <label
-                    cssClasses={["tile-group-title"]}
-                    label="Essentials"
-                    halign={Gtk.Align.START}
-                  />
-                  <box orientation={Gtk.Orientation.VERTICAL} spacing={8}>
-                    <box orientation={Gtk.Orientation.HORIZONTAL} spacing={8}>
+                  {/* Rows 1 & 2: [Mail + Music] | [Weather 2x2] | [Health 1x1] */}
+                  <box orientation={Gtk.Orientation.HORIZONTAL} spacing={8}>
+                    <box orientation={Gtk.Orientation.VERTICAL} spacing={8}>
                       <StaticMetroTile
-                        label="Desktop"
-                        iconName="user-desktop-symbolic"
+                        label="Mail"
+                        iconName="mail-unread-symbolic"
                         size="2x1"
-                        onClick={() => setVisible(false)}
-                      />
-                      <StaticMetroTile
-                        label="Terminal"
-                        iconName="utilities-terminal-symbolic"
-                        size="1x1"
+                        accent="cyan"
                         onClick={() =>
-                          launchCommand("kitty || foot || alacritty", setVisible)
+                          launchCommand("thunderbird || geary || xdg-open mailto:", setVisible)
+                        }
+                      />
+                      <MusicLiveTile
+                        size="2x1"
+                        onOpen={() =>
+                          launchCommand("rhythmbox || spotify", setVisible)
                         }
                       />
                     </box>
-                    <box orientation={Gtk.Orientation.HORIZONTAL} spacing={8}>
+
+                    <WeatherLiveTile size="2x2" />
+
+                    <box orientation={Gtk.Orientation.VERTICAL} valign={Gtk.Align.START}>
                       <StaticMetroTile
-                        label="Files"
-                        iconName="system-file-manager-symbolic"
+                        label="Health"
+                        iconName="emblem-favorite-symbolic"
                         size="1x1"
+                        accent="orange"
                         onClick={() =>
-                          launchCommand("nautilus || thunar || dolphin", setVisible)
+                          launchCommand("gnome-system-monitor || btop", setVisible)
                         }
-                      />
-                      <StaticMetroTile
-                        label="Browser"
-                        iconName="web-browser-symbolic"
-                        size="2x1"
-                        onClick={() =>
-                          launchCommand("firefox || chromium", setVisible)
-                        }
-                      />
-                    </box>
-                    <box orientation={Gtk.Orientation.HORIZONTAL} spacing={8}>
-                      <StaticMetroTile
-                        label="PC Settings"
-                        iconName="emblem-system-symbolic"
-                        size="2x1"
-                        onClick={() => {
-                          setVisible(false);
-                          onOpenSettings();
-                        }}
-                      />
-                      <StaticMetroTile
-                        label="Editor"
-                        iconName="accessories-text-editor-symbolic"
-                        size="1x1"
-                        onClick={() => launchCommand("code || gedit", setVisible)}
                       />
                     </box>
                   </box>
-                </box>
 
-                {/* Group 2: Live Tiles (Music & Weather) */}
-                <box
-                  cssClasses={["tile-group"]}
-                  orientation={Gtk.Orientation.VERTICAL}
-                >
-                  <label
-                    cssClasses={["tile-group-title"]}
-                    label="Live & Media"
-                    halign={Gtk.Align.START}
-                  />
-                  <box orientation={Gtk.Orientation.VERTICAL} spacing={8}>
-                    <WeatherLiveTile />
-                    <MusicLiveTile
-                      size="2x2"
-                      onOpen={() =>
-                        launchCommand("rhythmbox || spotify", setVisible)
+                  {/* Row 3: [People] [Chat] [Browser] [Mini Cluster: Video/Audio/Games/Camera] */}
+                  <box orientation={Gtk.Orientation.HORIZONTAL} spacing={8}>
+                    <StaticMetroTile
+                      label="People"
+                      iconName="system-users-symbolic"
+                      size="1x1"
+                      accent="orange"
+                      onClick={() =>
+                        launchCommand("gnome-contacts || thunderbird", setVisible)
+                      }
+                    />
+                    <StaticMetroTile
+                      label="Chat"
+                      iconName="user-available-symbolic"
+                      size="1x1"
+                      accent="sky"
+                      onClick={() =>
+                        launchCommand("discord || telegram-desktop || element-desktop", setVisible)
+                      }
+                    />
+                    <StaticMetroTile
+                      label="Browser"
+                      iconName="web-browser-symbolic"
+                      size="1x1"
+                      accent="blue"
+                      onClick={() =>
+                        launchCommand("firefox || chromium || google-chrome", setVisible)
+                      }
+                    />
+                    <box orientation={Gtk.Orientation.VERTICAL} spacing={8}>
+                      <box orientation={Gtk.Orientation.HORIZONTAL} spacing={8}>
+                        <StaticMetroTile
+                          label="Video"
+                          iconName="video-x-generic-symbolic"
+                          size="small"
+                          accent="crimson"
+                          onClick={() =>
+                            launchCommand("vlc || mpv || totem", setVisible)
+                          }
+                        />
+                        <StaticMetroTile
+                          label="Audio"
+                          iconName="audio-headphones-symbolic"
+                          size="small"
+                          accent="orange"
+                          onClick={() =>
+                            launchCommand("rhythmbox || spotify", setVisible)
+                          }
+                        />
+                      </box>
+                      <box orientation={Gtk.Orientation.HORIZONTAL} spacing={8}>
+                        <StaticMetroTile
+                          label="Games"
+                          iconName="input-gaming-symbolic"
+                          size="small"
+                          accent="green"
+                          onClick={() =>
+                            launchCommand("steam || lutris", setVisible)
+                          }
+                        />
+                        <StaticMetroTile
+                          label="Camera"
+                          iconName="camera-photo-symbolic"
+                          size="small"
+                          accent="magenta"
+                          onClick={() =>
+                            launchCommand("snapshot || cheese", setVisible)
+                          }
+                        />
+                      </box>
+                    </box>
+                  </box>
+
+                  {/* Row 4: [Desktop preview] [Mini Cluster: Settings/Terminal/Files/Editor] [Help] [Cloud] */}
+                  <box orientation={Gtk.Orientation.HORIZONTAL} spacing={8}>
+                    <StaticMetroTile
+                      label="Desktop"
+                      iconName="user-desktop-symbolic"
+                      size="1x1"
+                      accent="amber"
+                      extraClasses={["desktop-preview-tile"]}
+                      onClick={() => setVisible(false)}
+                    />
+                    <box orientation={Gtk.Orientation.VERTICAL} spacing={8}>
+                      <box orientation={Gtk.Orientation.HORIZONTAL} spacing={8}>
+                        <StaticMetroTile
+                          label="PC Settings"
+                          iconName="preferences-system-symbolic"
+                          size="small"
+                          accent="purple"
+                          onClick={() => {
+                            setVisible(false);
+                            onOpenSettings();
+                          }}
+                        />
+                        <StaticMetroTile
+                          label="Terminal"
+                          iconName="utilities-terminal-symbolic"
+                          size="small"
+                          accent="navy"
+                          onClick={() =>
+                            launchCommand("kitty || foot || alacritty", setVisible)
+                          }
+                        />
+                      </box>
+                      <box orientation={Gtk.Orientation.HORIZONTAL} spacing={8}>
+                        <StaticMetroTile
+                          label="Files"
+                          iconName="system-file-manager-symbolic"
+                          size="small"
+                          accent="cyan"
+                          onClick={() =>
+                            launchCommand("nautilus || thunar || dolphin", setVisible)
+                          }
+                        />
+                        <StaticMetroTile
+                          label="Editor"
+                          iconName="accessories-text-editor-symbolic"
+                          size="small"
+                          accent="orange"
+                          onClick={() =>
+                            launchCommand("code || gedit", setVisible)
+                          }
+                        />
+                      </box>
+                    </box>
+                    <StaticMetroTile
+                      label="Help & Tips"
+                      iconName="dialog-question-symbolic"
+                      size="1x1"
+                      accent="orange"
+                      onClick={() => {
+                        setVisible(false);
+                        onOpenSettings();
+                      }}
+                    />
+                    <StaticMetroTile
+                      label="Cloud"
+                      iconName="weather-overcast-symbolic"
+                      size="1x1"
+                      accent="navy"
+                      onClick={() =>
+                        launchCommand("nautilus || thunar || dolphin", setVisible)
+                      }
+                    />
+                  </box>
+
+                  {/* Row 5: [Calendar 2x1] [Notes 1x1] [Photos 1x1] */}
+                  <box orientation={Gtk.Orientation.HORIZONTAL} spacing={8}>
+                    <StaticMetroTile
+                      label="Calendar"
+                      iconName="x-office-calendar-symbolic"
+                      size="2x1"
+                      accent="purple"
+                      onClick={() =>
+                        launchCommand("gnome-calendar || thunderbird", setVisible)
+                      }
+                    />
+                    <StaticMetroTile
+                      label="Notes"
+                      iconName="accessories-text-editor-symbolic"
+                      size="1x1"
+                      accent="plum"
+                      onClick={() =>
+                        launchCommand("obsidian || code || gedit", setVisible)
+                      }
+                    />
+                    <StaticMetroTile
+                      label="Photos"
+                      iconName="image-x-generic-symbolic"
+                      size="1x1"
+                      accent="teal-deep"
+                      onClick={() =>
+                        launchCommand("loupe || eog || gwenview", setVisible)
+                      }
+                    />
+                  </box>
+
+                  {/* Row 6: [System Monitor 2x1] [News 2x1] */}
+                  <box orientation={Gtk.Orientation.HORIZONTAL} spacing={8}>
+                    <StaticMetroTile
+                      label="System"
+                      iconName="utilities-system-monitor-symbolic"
+                      size="2x1"
+                      accent="green"
+                      onClick={() =>
+                        launchCommand(
+                          "gnome-system-monitor || btop",
+                          setVisible,
+                        )
+                      }
+                    />
+                    <StaticMetroTile
+                      label="News"
+                      iconName="document-open-recent-symbolic"
+                      size="2x1"
+                      accent="crimson"
+                      onClick={() =>
+                        launchCommand("firefox || chromium", setVisible)
                       }
                     />
                   </box>
                 </box>
 
-                {/* Group 3: System & Utilities */}
+                {/* Group 2: Right Secondary Group (2x2 width, matching Start-Screen.png) */}
                 <box
                   cssClasses={["tile-group"]}
                   orientation={Gtk.Orientation.VERTICAL}
+                  spacing={8}
                 >
-                  <label
-                    cssClasses={["tile-group-title"]}
-                    label="System"
-                    halign={Gtk.Align.START}
+                  <StaticMetroTile
+                    label="Store"
+                    iconName="system-software-install-symbolic"
+                    size="2x2"
+                    accent="green"
+                    onClick={() =>
+                      launchCommand(
+                        "gnome-software || discover || pamac-manager",
+                        setVisible,
+                      )
+                    }
                   />
-                  <box orientation={Gtk.Orientation.VERTICAL} spacing={8}>
-                    <box orientation={Gtk.Orientation.HORIZONTAL} spacing={8}>
-                      <StaticMetroTile
-                        label="System Monitor"
-                        iconName="utilities-system-monitor-symbolic"
-                        size="2x1"
-                        onClick={() =>
-                          launchCommand(
-                            "gnome-system-monitor || btop",
-                            setVisible,
-                          )
-                        }
-                      />
-                    </box>
-                    <box orientation={Gtk.Orientation.HORIZONTAL} spacing={8}>
-                      <StaticMetroTile
-                        label="Calculator"
-                        iconName="accessories-calculator-symbolic"
-                        size="1x1"
-                        onClick={() =>
-                          launchCommand(
-                            "gnome-calculator || qalculate-gtk",
-                            setVisible,
-                          )
-                        }
-                      />
-                      <StaticMetroTile
-                        label="Power"
-                        iconName="system-shutdown-symbolic"
-                        size="1x1"
-                        onClick={() => setVisible(false)}
-                      />
-                    </box>
+                  <box orientation={Gtk.Orientation.HORIZONTAL} spacing={8}>
+                    <StaticMetroTile
+                      label="Calculator"
+                      iconName="accessories-calculator-symbolic"
+                      size="1x1"
+                      accent="teal-deep"
+                      onClick={() =>
+                        launchCommand(
+                          "gnome-calculator || qalculate-gtk",
+                          setVisible,
+                        )
+                      }
+                    />
+                    <StaticMetroTile
+                      label="Maps"
+                      iconName="mark-location-symbolic"
+                      size="1x1"
+                      accent="magenta"
+                      onClick={() =>
+                        launchCommand("gnome-maps || firefox", setVisible)
+                      }
+                    />
+                  </box>
+                  <box orientation={Gtk.Orientation.HORIZONTAL} spacing={8}>
+                    <StaticMetroTile
+                      label="Reading"
+                      iconName="accessories-dictionary-symbolic"
+                      size="1x1"
+                      accent="crimson"
+                      onClick={() =>
+                        launchCommand("evince || okular", setVisible)
+                      }
+                    />
                   </box>
                 </box>
               </box>

@@ -19,3 +19,11 @@
 ## 4. Monorepo Conventions
 - Keep UI logic strictly inside `shell/` and native C++ code inside `compositor/` and `daemon/`.
 - Never leave placeholder `TODO` stubs in core layout or IPC bindings; write complete, compilable TypeScript, SCSS, and C++ code.
+
+## 5. Visual Reference & Screenshot Grounding (`docs/references/`)
+- **Mandatory Inspection:** Before modifying or creating any UI component (`StartScreen`, `CharmsBar`, `Taskbar`, `VitraySettings`), inspect the corresponding Windows 8 reference screenshots located in `docs/references/`.
+- **Fidelity Rules:**
+  - Match the exact grid proportions, tile sizing ratios (`1x1`, `2x1`, `2x2`), padding, inter-tile gaps, and typographic hierarchy shown in the screenshots.
+  - Tiles MUST be solid, vibrant, full-bleed color blocks—NEVER dark gray boxes with colored outlines.
+- **Artifact Exclusion (CRITICAL):** Some reference screenshots captured from the VM contain a thick bright-blue accessibility focus rectangle (`Windows Narrator focus box`) around a UI element or text block. **Completely ignore this blue focus border**—do NOT replicate it as a CSS `border`, `outline`, or focus ring in any component.
+

@@ -1,6 +1,7 @@
 import app from "ags/gtk4/app";
 import { createState } from "ags";
 import style from "./styles/main.scss";
+import Desktop from "./widgets/Desktop.tsx";
 import StartScreen from "./widgets/StartScreen.tsx";
 import CharmsBar, {
   CharmsHotCorner,
@@ -38,6 +39,13 @@ function openSettings(): void {
   setSettingsVisible(true);
 }
 
+function showDesktop(): void {
+  print("[vitray] showDesktop");
+  setStartVisible(false);
+  setCharmsVisible(false);
+  setSettingsVisible(false);
+}
+
 app.start({
   instanceName: "frutiger-metro-shell",
   css: style,
@@ -60,6 +68,10 @@ app.start({
         openSettings();
         res("ok");
         break;
+      case "show-desktop":
+        showDesktop();
+        res("ok");
+        break;
       case "share-screenshot":
         captureMetroScreenshot();
         res("ok");
@@ -70,14 +82,21 @@ app.start({
     }
   },
   main() {
-    // Map lower layer surfaces first so Taskbar and CharmsHotCorner stay above StartScreen
+    // Map background wallpaper first, then lower layer surfaces so Taskbar and CharmsHotCorner stay above StartScreen
+    Desktop();
     StartScreen({
       visible: startVisible,
       setVisible: setStartVisible,
       onOpenSettings: openSettings,
     });
     Taskbar({
+      visible: startVisible((v) => !v),
+      startVisible,
+      settingsVisible,
       onToggleStart: toggleStart,
+      onOpenSettings: openSettings,
+      onToggleCharms: toggleCharms,
+      onShowDesktop: showDesktop,
     });
     MetroSettings({
       visible: settingsVisible,

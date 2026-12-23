@@ -3,12 +3,17 @@ import GLib from "gi://GLib";
 import { mediaService } from "../services/MediaService.ts";
 import { weatherService } from "../services/WeatherService.ts";
 
-export type TileSize = "1x1" | "2x1" | "2x2";
+export type TileSize = "small" | "1x1" | "2x1" | "2x2";
 export type MetroAccent =
   | "teal"
+  | "teal-deep"
+  | "cyan"
+  | "sky"
   | "blue"
+  | "navy"
   | "orange"
   | "purple"
+  | "plum"
   | "green"
   | "magenta"
   | "crimson"
@@ -16,46 +21,60 @@ export type MetroAccent =
   | "dark";
 
 export interface StaticTileProps {
-  label: string;
+  label?: string;
   iconName: string;
   size?: TileSize;
   accent?: MetroAccent;
+  extraClasses?: string[];
   onClick: () => void;
 }
 
 export function StaticMetroTile({
-  label,
+  label = "",
   iconName,
   size = "1x1",
   accent = "teal",
+  extraClasses = [],
   onClick,
 }: StaticTileProps) {
-  const iconSize = size === "2x2" ? 56 : 42;
+  const iconSize = size === "2x2" ? 64 : size === "small" ? 26 : 44;
+  const isSmall = size === "small";
+  const showIcon = !extraClasses.includes("desktop-preview-tile");
 
   return (
     <button
-      cssClasses={["metro-tile", `size-${size}`, `accent-${accent}`]}
+      cssClasses={[
+        "metro-tile",
+        `size-${size}`,
+        `accent-${accent}`,
+        ...extraClasses,
+      ]}
+      tooltipText={label || undefined}
       onClicked={onClick}
     >
       <box
-        cssClasses={["tile-inner"]}
+        cssClasses={[isSmall ? "tile-inner-small" : "tile-inner"]}
         orientation={Gtk.Orientation.VERTICAL}
         hexpand
         vexpand
       >
         <box hexpand vexpand valign={Gtk.Align.CENTER} halign={Gtk.Align.CENTER}>
-          <image
-            cssClasses={["tile-icon"]}
-            iconName={iconName}
-            pixelSize={iconSize}
-          />
+          {showIcon && (
+            <image
+              cssClasses={["tile-icon"]}
+              iconName={iconName}
+              pixelSize={iconSize}
+            />
+          )}
         </box>
-        <label
-          cssClasses={["tile-label"]}
-          label={label}
-          halign={Gtk.Align.START}
-          ellipsize={3}
-        />
+        {!isSmall && label && (
+          <label
+            cssClasses={["tile-label"]}
+            label={label}
+            halign={Gtk.Align.START}
+            ellipsize={3}
+          />
+        )}
       </box>
     </button>
   );
@@ -181,13 +200,18 @@ export function MusicLiveTile({
 }
 
 /**
- * Weather Live Tile (2x1):
+ * Weather Live Tile (2x1 or 2x2):
  * Fetches current temperature & forecast from Open-Meteo and cycles between
  * current temperature and daily high/low using a Metro slide transition.
  */
-export function WeatherLiveTile() {
+export function WeatherLiveTile({
+  size = "2x2",
+}: {
+  size?: "2x1" | "2x2";
+} = {}) {
   let activeFrame: "current" | "forecast" = "current";
   let stackRef: Gtk.Stack | null = null;
+  const isLarge = size === "2x2";
 
   GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, 5, () => {
     activeFrame = activeFrame === "current" ? "forecast" : "current";
@@ -197,7 +221,7 @@ export function WeatherLiveTile() {
 
   return (
     <button
-      cssClasses={["metro-tile", "size-2x1", "accent-blue"]}
+      cssClasses={["metro-tile", `size-${size}`, "accent-blue"]}
       onClicked={() => weatherService.refresh()}
     >
       <stack
@@ -222,38 +246,71 @@ export function WeatherLiveTile() {
           hexpand
           vexpand
         >
-          <box orientation={Gtk.Orientation.HORIZONTAL} spacing={12} vexpand>
-            <label
-              cssClasses={["live-tile-hero"]}
-              label={weatherService.state((w) =>
-                w.temperatureC !== null ? `${w.temperatureC}°` : "--°",
-              )}
-              valign={Gtk.Align.CENTER}
-            />
+          {isLarge ? (
             <box
               orientation={Gtk.Orientation.VERTICAL}
-              valign={Gtk.Align.CENTER}
               hexpand
+              vexpand
+              valign={Gtk.Align.CENTER}
+              halign={Gtk.Align.CENTER}
+              spacing={6}
             >
+              <image
+                cssClasses={["tile-icon"]}
+                iconName={weatherService.state((w) => w.iconName)}
+                pixelSize={64}
+                halign={Gtk.Align.CENTER}
+              />
               <label
-                cssClasses={["live-tile-title"]}
-                label={weatherService.state((w) => w.condition)}
-                halign={Gtk.Align.START}
-                ellipsize={3}
+                cssClasses={["live-tile-hero"]}
+                label={weatherService.state((w) =>
+                  w.temperatureC !== null ? `${w.temperatureC}°` : "--°",
+                )}
+                halign={Gtk.Align.CENTER}
               />
               <label
                 cssClasses={["live-tile-subtitle"]}
-                label={weatherService.state((w) => w.location)}
-                halign={Gtk.Align.START}
+                label={weatherService.state((w) =>
+                  w.condition ? `${w.condition} · ${w.location}` : w.location,
+                )}
+                halign={Gtk.Align.CENTER}
+                ellipsize={3}
               />
             </box>
-            <image
-              cssClasses={["tile-icon"]}
-              iconName={weatherService.state((w) => w.iconName)}
-              pixelSize={36}
-              valign={Gtk.Align.START}
-            />
-          </box>
+          ) : (
+            <box orientation={Gtk.Orientation.HORIZONTAL} spacing={12} vexpand>
+              <label
+                cssClasses={["live-tile-hero"]}
+                label={weatherService.state((w) =>
+                  w.temperatureC !== null ? `${w.temperatureC}°` : "--°",
+                )}
+                valign={Gtk.Align.CENTER}
+              />
+              <box
+                orientation={Gtk.Orientation.VERTICAL}
+                valign={Gtk.Align.CENTER}
+                hexpand
+              >
+                <label
+                  cssClasses={["live-tile-title"]}
+                  label={weatherService.state((w) => w.condition)}
+                  halign={Gtk.Align.START}
+                  ellipsize={3}
+                />
+                <label
+                  cssClasses={["live-tile-subtitle"]}
+                  label={weatherService.state((w) => w.location)}
+                  halign={Gtk.Align.START}
+                />
+              </box>
+              <image
+                cssClasses={["tile-icon"]}
+                iconName={weatherService.state((w) => w.iconName)}
+                pixelSize={36}
+                valign={Gtk.Align.START}
+              />
+            </box>
+          )}
           <label
             cssClasses={["tile-label"]}
             label="Weather"

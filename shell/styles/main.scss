@@ -23,34 +23,40 @@ button {
 // Start Screen (Fullscreen Horizontal Panning + All Apps View)
 // ============================================================================
 .start-screen {
-  background-color: $metro-dark-base;
-  background-image: $metro-svg-diagonal-stripes, $metro-svg-start-waves;
-  background-repeat: repeat, no-repeat;
-  background-size: 64px 64px, cover;
-  padding: 40px 0 24px 0;
+  background-color: $metro-start-red;
+  background-image: $metro-svg-start-waves;
+  background-repeat: no-repeat;
+  background-position: center center;
+  background-size: cover;
+  padding: 46px 0 28px 0;
   @include metro-sharp-box;
 }
 
 .start-header {
-  padding: 0 72px 24px 72px;
+  padding: 0 72px 34px 112px;
 }
 
 .start-title {
-  @include metro-header-light(56px);
+  @include metro-header-light(54px);
+}
+
+.start-header-actions {
+  margin: 0;
 }
 
 .start-user-badge {
   background-color: transparent;
-  padding: 8px 12px;
+  padding: 4px 8px;
   border: none;
   transition: background-color $metro-duration-fast $metro-ease;
+  @include metro-sharp-box;
 
   &:hover {
-    background-color: rgba(255, 255, 255, 0.1);
+    background-color: rgba(255, 255, 255, 0.14);
   }
 
   &:active {
-    background-color: rgba(255, 255, 255, 0.18);
+    background-color: rgba(255, 255, 255, 0.22);
   }
 }
 
@@ -60,23 +66,35 @@ button {
   color: $metro-white;
 }
 
-.start-user-sub {
-  font-size: 12px;
-  font-weight: 400;
-  color: $metro-text-muted;
+.start-user-avatar {
+  min-width: 40px;
+  min-height: 40px;
+  background-color: rgba(255, 255, 255, 0.24);
+  color: $metro-white;
 }
 
-.start-user-avatar {
-  min-width: 44px;
-  min-height: 44px;
-  background-color: $metro-teal-mono;
+.start-action-btn {
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0;
+  margin: 0;
+  background-color: transparent;
   color: $metro-white;
-  font-size: 18px;
-  font-weight: 300;
+  border: none;
+  transition: background-color $metro-duration-fast $metro-ease;
+  @include metro-sharp-box;
+
+  &:hover {
+    background-color: rgba(255, 255, 255, 0.16);
+  }
+
+  &:active {
+    background-color: rgba(255, 255, 255, 0.26);
+  }
 }
 
 .start-scroll {
-  padding: 0 72px;
+  padding: 0 72px 0 112px;
 }
 
 .tile-groups-row {
@@ -84,7 +102,7 @@ button {
 }
 
 .tile-group {
-  margin-right: 44px;
+  margin-right: 52px;
 }
 
 .tile-group-title {
@@ -95,31 +113,31 @@ button {
 }
 
 .start-footer {
-  padding: 12px 72px 0 72px;
+  padding: 12px 72px 0 112px;
 }
 
 .start-toggle-apps-btn {
-  min-width: 38px;
-  min-height: 38px;
-  background-color: rgba(255, 255, 255, 0.1);
+  min-width: 36px;
+  min-height: 36px;
+  background-color: transparent;
   color: $metro-white;
   border: none;
-  padding: 8px 12px;
+  padding: 6px 10px;
   transition: background-color $metro-duration-fast $metro-ease;
   @include metro-sharp-box;
 
   &:hover {
-    background-color: $metro-teal-mono-hover;
+    background-color: rgba(255, 255, 255, 0.16);
   }
 
   &:active {
-    background-color: $metro-teal-mono-active;
+    background-color: rgba(255, 255, 255, 0.26);
   }
 }
 
 .start-toggle-apps-label {
-  font-size: 14px;
-  font-weight: 300;
+  font-size: 13px;
+  font-weight: 400;
   color: $metro-white;
 }
 
@@ -195,22 +213,34 @@ button {
 }
 
 // ============================================================================
-// Metro Tiles (1x1, 2x1, 2x2) — Monochrome High-Contrast & Zero Borders
+// Metro Tiles (small, 1x1, 2x1, 2x2) — Vibrant Full-Bleed Solid Color Blocks
 // ============================================================================
 .metro-tile {
   padding: 0;
+  margin: 0;
   border: none;
-  background-color: $metro-teal-mono;
+  background-color: $metro-teal;
   color: $metro-white;
-  transition: background-color $metro-duration-fast $metro-ease;
+  transition: background-image $metro-duration-fast $metro-ease;
   @include metro-sharp-box;
 
   &:hover {
-    background-color: $metro-teal-mono-hover;
+    background-image: linear-gradient(
+      rgba(255, 255, 255, 0.12),
+      rgba(255, 255, 255, 0.12)
+    );
   }
 
   &:active {
-    background-color: $metro-teal-mono-active;
+    background-image: linear-gradient(
+      rgba(0, 0, 0, 0.16),
+      rgba(0, 0, 0, 0.16)
+    );
+  }
+
+  &.size-small {
+    min-width: $tile-small;
+    min-height: $tile-small;
   }
 
   &.size-1x1 {
@@ -228,30 +258,73 @@ button {
     min-height: $tile-large;
   }
 
-  // Keep monochrome consistency across all tile accent classes
-  &.accent-teal,
-  &.accent-blue,
-  &.accent-orange,
-  &.accent-purple,
-  &.accent-green,
-  &.accent-magenta,
-  &.accent-crimson,
-  &.accent-amber,
+  &.accent-teal {
+    background-color: $metro-teal;
+  }
+  &.accent-teal-deep {
+    background-color: $metro-teal-deep;
+  }
+  &.accent-cyan {
+    background-color: $metro-cyan;
+  }
+  &.accent-sky {
+    background-color: $metro-sky;
+  }
+  &.accent-blue {
+    background-color: $metro-blue;
+  }
+  &.accent-navy {
+    background-color: $metro-navy;
+  }
+  &.accent-orange {
+    background-color: $metro-orange;
+  }
+  &.accent-purple {
+    background-color: $metro-purple;
+  }
+  &.accent-plum {
+    background-color: $metro-plum;
+  }
+  &.accent-green {
+    background-color: $metro-green;
+  }
+  &.accent-magenta {
+    background-color: $metro-magenta;
+  }
+  &.accent-crimson {
+    background-color: $metro-crimson;
+  }
+  &.accent-amber {
+    background-color: $metro-amber;
+  }
   &.accent-dark {
-    background-color: $metro-teal-mono;
+    background-color: $metro-dark-elevated;
+  }
+
+  &.desktop-preview-tile {
+    background-color: $desktop-bg-yellow;
+    background-image: $metro-svg-desktop-wallpaper;
+    background-repeat: no-repeat;
+    background-position: center center;
+    background-size: cover;
 
     &:hover {
-      background-color: $metro-teal-mono-hover;
-    }
-
-    &:active {
-      background-color: $metro-teal-mono-active;
+      background-image:
+        linear-gradient(
+          rgba(255, 255, 255, 0.14),
+          rgba(255, 255, 255, 0.14)
+        ),
+        $metro-svg-desktop-wallpaper;
     }
   }
 }
 
 .tile-inner {
-  padding: 12px 14px;
+  padding: 10px 12px;
+}
+
+.tile-inner-small {
+  padding: 0;
 }
 
 .tile-icon {
@@ -259,8 +332,12 @@ button {
 }
 
 .tile-label {
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 400;
+  color: $metro-white;
+}
+
+.tile-label-shadow-free {
   color: $metro-white;
 }
 
@@ -273,8 +350,8 @@ button {
 }
 
 .live-tile-scrim {
-  background-color: rgba(0, 74, 72, 0.78);
-  padding: 12px 14px;
+  background-color: rgba(110, 12, 34, 0.72);
+  padding: 10px 12px;
 }
 
 .live-tile-hero {
@@ -374,34 +451,180 @@ button {
 }
 
 // ============================================================================
-// Desktop Taskbar (Minimal Metro Bottom Panel — Borderless)
+// Desktop Wallpaper Layer (Windows 8.1 Faceted Geometric Vector Surface)
+// ============================================================================
+.metro-desktop-bg {
+  background-color: $desktop-bg-yellow;
+  background-image: $metro-svg-desktop-wallpaper;
+  background-repeat: no-repeat;
+  background-position: center center;
+  background-size: cover;
+  @include metro-sharp-box;
+}
+
+// ============================================================================
+// Desktop Taskbar (Windows 8.1 Flat Translucent Bottom Panel)
 // ============================================================================
 .metro-taskbar {
-  min-height: 44px;
-  background-color: $metro-charms-black;
+  min-height: $taskbar-height;
+  background-color: $taskbar-bg;
   border: none;
-  @include metro-sharp-box;
+  border-top: 1px solid $taskbar-top-border;
+  border-radius: $metro-radius;
+  box-shadow: none;
+  text-shadow: none;
 }
 
 .taskbar-start-btn {
   min-width: 48px;
-  min-height: 44px;
-  background-color: $metro-teal-mono;
+  min-height: $taskbar-height;
+  padding: 0;
+  margin: 0;
+  background-color: transparent;
   color: $metro-white;
   border: none;
   transition: background-color $metro-duration-fast $metro-ease;
   @include metro-sharp-box;
 
   &:hover {
-    background-color: $metro-teal-mono-hover;
+    background-color: $taskbar-hover-bg;
+  }
+
+  &.active {
+    background-color: $taskbar-active-bg;
+  }
+
+  &:active {
+    background-color: rgba(255, 255, 255, 0.34);
   }
 }
 
-.taskbar-clock {
-  padding: 0 18px;
-  font-size: 13px;
-  font-weight: 400;
+.taskbar-start-icon,
+.taskbar-pinned-icon {
   color: $metro-white;
+}
+
+.taskbar-pinned-row {
+  margin-left: 2px;
+}
+
+.taskbar-pinned-btn {
+  min-width: 46px;
+  min-height: $taskbar-height;
+  padding: 0;
+  margin: 0;
+  background-color: transparent;
+  color: $metro-white;
+  border: 1px solid transparent;
+  border-top: none;
+  border-bottom: none;
+  border-radius: $metro-radius;
+  box-shadow: none;
+  transition: background-color $metro-duration-fast $metro-ease;
+
+  &:hover {
+    background-color: $taskbar-hover-bg;
+    border-left-color: rgba(255, 255, 255, 0.14);
+    border-right-color: rgba(255, 255, 255, 0.14);
+  }
+
+  &.active {
+    background-color: $taskbar-active-bg;
+    border-left-color: $taskbar-active-border;
+    border-right-color: $taskbar-active-border;
+  }
+
+  &:active {
+    background-color: rgba(255, 255, 255, 0.34);
+  }
+}
+
+.taskbar-tray {
+  margin: 0;
+  padding: 0;
+}
+
+.taskbar-tray-btn {
+  min-width: 24px;
+  min-height: $taskbar-height;
+  padding: 0 3px;
+  margin: 0;
+  background-color: transparent;
+  color: $metro-white;
+  border: none;
+  transition: background-color $metro-duration-fast $metro-ease;
+  @include metro-sharp-box;
+
+  &:hover {
+    background-color: $taskbar-hover-bg;
+  }
+
+  &:active {
+    background-color: $taskbar-active-bg;
+  }
+}
+
+.taskbar-clock-btn {
+  min-height: $taskbar-height;
+  padding: 0 10px;
+  margin: 0;
+  background-color: transparent;
+  color: $metro-white;
+  border: none;
+  transition: background-color $metro-duration-fast $metro-ease;
+  @include metro-sharp-box;
+
+  &:hover {
+    background-color: $taskbar-hover-bg;
+  }
+
+  &:active {
+    background-color: $taskbar-active-bg;
+  }
+}
+
+.taskbar-clock-box {
+  padding: 0;
+  margin: 0;
+}
+
+.taskbar-clock {
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.1;
+  color: $metro-white;
+  padding: 0;
+  margin: 0;
+}
+
+.taskbar-date {
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.1;
+  color: rgba(255, 255, 255, 0.92);
+  padding: 0;
+  margin: 0;
+}
+
+.taskbar-show-desktop {
+  min-width: 9px;
+  min-height: $taskbar-height;
+  padding: 0;
+  margin: 0 0 0 2px;
+  background-color: transparent;
+  border: none;
+  border-left: 1px solid $taskbar-peek-divider;
+  border-radius: $metro-radius;
+  box-shadow: none;
+  transition: background-color $metro-duration-fast $metro-ease;
+
+  &:hover {
+    background-color: rgba(255, 255, 255, 0.22);
+  }
+
+  &:active {
+    background-color: rgba(255, 255, 255, 0.34);
+  }
 }
 
 // ============================================================================

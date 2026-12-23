@@ -5,23 +5,30 @@
 // - Zero borders on buttons, tiles, taskbar, and charms
 
 $metro-teal: #00ABA9;
+$metro-teal-deep: #008299;
 $metro-teal-mono: #007A78;
 $metro-teal-mono-hover: #009492;
 $metro-teal-mono-active: #005C5A;
-$metro-blue: #2D89EF;
-$metro-orange: #DA532C;
-$metro-purple: #603CBA;
-$metro-green: #00A300;
-$metro-magenta: #FF0097;
+$metro-cyan: #0090DA;
+$metro-sky: #00AFF0;
+$metro-blue: #227CE8;
+$metro-navy: #094AB2;
+$metro-orange: #D24726;
+$metro-purple: #5133AB;
+$metro-plum: #7C289B;
+$metro-green: #009A00;
+$metro-magenta: #A700AE;
 $metro-crimson: #B91D47;
 $metro-amber: #E3A21A;
+$metro-start-red: #B40000;
+$metro-start-red-dark: #7A0000;
 
 $metro-dark-base: #1D1D1D;
 $metro-dark-elevated: #282828;
 $metro-dark-surface: #232323;
 $metro-charms-black: #111111;
 $metro-white: #FFFFFF;
-$metro-text-muted: rgba(255, 255, 255, 0.72);
+$metro-text-muted: rgba(255, 255, 255, 0.78);
 $metro-border-subtle: rgba(255, 255, 255, 0.14);
 
 $metro-font-family: "Fira Sans", "Selawik", sans-serif;
@@ -35,8 +42,19 @@ $metro-duration-tile: 420ms;
 // Tile Grid Geometry (120px base unit + 8px Metro gutter)
 $tile-unit: 120px;
 $tile-gap: 8px;
+$tile-small: 56px; // ($tile-unit - $tile-gap) / 2
 $tile-wide: ($tile-unit * 2) + $tile-gap; // 248px
 $tile-large: ($tile-unit * 2) + $tile-gap; // 248px
+
+// Desktop Wallpaper & Taskbar Tokens (Windows 8.1 Desktop Reference)
+$desktop-bg-yellow: #FFC107;
+$taskbar-height: 40px;
+$taskbar-bg: rgba(34, 32, 28, 0.56);
+$taskbar-top-border: rgba(255, 255, 255, 0.16);
+$taskbar-hover-bg: rgba(255, 255, 255, 0.16);
+$taskbar-active-bg: rgba(255, 255, 255, 0.28);
+$taskbar-active-border: rgba(255, 255, 255, 0.34);
+$taskbar-peek-divider: rgba(255, 255, 255, 0.26);
 
 @mixin metro-sharp-box {
   border: none;
